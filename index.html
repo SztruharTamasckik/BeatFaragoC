@@ -7,10 +7,36 @@
     <title>Aszteroida Bányászat</title>
 </head>
 <body>
-    <div id="info">
-        <span class="iron-icon">⛏️</span> Vas készlet: <span id="ironCount">0</span>
+    <div class="game-container">
+        <div class="left-panel">
+            <div class="panel">
+                <h3>⛏️ Vas Készlet</h3>
+                <div class="iron-display"><span id="ironCount">0</span> vas</div>
+            </div>
+            
+            <div class="panel">
+                <h3>🏗️ Építmények</h3>
+                <button id="placeMineBtn" class="btn mine-btn">
+                    Bányász Állomás Lehelyezése<br>
+                    <small>Költség: 50 vas</small>
+                </button>
+                <p class="info-text">A bányász állomások másodpercenként 1 vasat termelnek a hatósugarukban lévő aszteroidákból.</p>
+            </div>
+
+            <div class="panel">
+                <h3>🎯 Cél</h3>
+                <button id="buyBaseBtn" class="btn base-btn">
+                    BÁZIS LEÉPÍTÉSE<br>
+                    <small>Költség: 50000 vas</small>
+                </button>
+                <p class="info-text">Gyűjts 50,000 vasat a bázis leépítéséhez és a győzelemhez!</p>
+            </div>
+        </div>
+        
+        <div>
+            <canvas id="canvas" width="800" height="600"></canvas>
+        </div>
     </div>
-    <canvas id="canvas" width="800" height="600"></canvas>
 
     <script src="script.js"></script>
 </body>
