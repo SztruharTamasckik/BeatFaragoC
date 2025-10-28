@@ -131,8 +131,8 @@ class Mine {
                 const dy = asteroid.y - this.y;
                 const dist = Math.sqrt(dx * dx + dy * dy);
                 
-                if (dist < MINE_RADIUS) {
-                    const mined = asteroid.mine(1);
+                if (dist < MINE_RADIUS * mineRangeMultiplier) {
+                    const mined = asteroid.mine(minePower);
                     ironInventory += mined;
                     updateIronDisplay();
                     break;
@@ -234,14 +234,21 @@ canvas.addEventListener('click', (e) => {
     }
     
     // Click mining
+    let minedTotal = 0;
     for (let asteroid of asteroids) {
-        if (asteroid.contains(x, y)) {
-            const mined = asteroid.mine(1);
-            ironInventory += mined;
-            updateIronDisplay();
-            break;
-        }
+        const dx = asteroid.x - x;
+        const dy = asteroid.y - y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < asteroid.size + clickRadius) {
+           const mined = asteroid.mine(clickPower);
+            minedTotal += mined;
+      }
     }
+if (minedTotal > 0) {
+    ironInventory += minedTotal;
+    updateIronDisplay();
+}
+
 });
 
 placeMineBtn.addEventListener('click', () => {
@@ -271,3 +278,86 @@ for (let i = 0; i < 5; i++) {
 
 updateIronDisplay();
 gameLoop();
+
+// === FEJLESZTÉSEK ÉS TESZT MÓD ===
+
+let testMode = false;
+
+const upgrades = [
+    {
+        id: 'clickPower',
+        name: 'Erősebb kattintás',
+        description: 'A kattintás +1 vasat termel.',
+        cost: 100,
+        level: 0,
+        effect: () => { clickPower += 1; }
+    },
+    {
+        id: 'clickRadius',
+        name: 'Kattintás hatósugár',
+        description: 'A kattintás több aszteroidát is elér.',
+        cost: 250,
+        level: 0,
+        effect: () => { clickRadius += 20; }
+    },
+    {
+        id: 'minePower',
+        name: 'Bányász hatékonyság',
+        description: 'A bányász állomások +1 vasat termelnek másodpercenként.',
+        cost: 400,
+        level: 0,
+        effect: () => { minePower += 1; }
+    },
+    {
+        id: 'mineRange',
+        name: 'Bányász hatósugár',
+        description: 'A bányász állomások hatósugara 20%-kal nő.',
+        cost: 600,
+        level: 0,
+        effect: () => { mineRangeMultiplier *= 1.2; }
+    }
+];
+
+// Alap értékek a fejlesztésekhez
+let clickPower = 1;
+let clickRadius = 0;
+let minePower = 1;
+let mineRangeMultiplier = 1;
+
+// Fejlesztések megjelenítése
+const upgradesContainer = document.getElementById('upgradesContainer');
+
+function renderUpgrades() {
+    upgradesContainer.innerHTML = '';
+    upgrades.forEach(upg => {
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.innerHTML = `
+            ${upg.name} (Szint: ${upg.level})<br>
+            <small>Költség: ${testMode ? 1 : upg.cost} vas</small><br>
+            <small>${upg.description}</small>
+        `;
+        btn.disabled = ironInventory < (testMode ? 1 : upg.cost);
+        btn.addEventListener('click', () => buyUpgrade(upg));
+        upgradesContainer.appendChild(btn);
+    });
+}
+
+function buyUpgrade(upg) {
+    const price = testMode ? 1 : upg.cost;
+    if (ironInventory >= price) {
+        ironInventory -= price;
+        upg.level++;
+        upg.effect();
+        updateIronDisplay();
+        renderUpgrades();
+    }
+}
+
+// Teszt mód gomb
+document.getElementById('testModeBtn').addEventListener('click', () => {
+    testMode = !testMode;
+    document.getElementById('testModeBtn').textContent = testMode ? 'Teszt mód: BE' : 'Teszt mód: KI';
+    updateIronDisplay();
+    renderUpgrades();
+});
